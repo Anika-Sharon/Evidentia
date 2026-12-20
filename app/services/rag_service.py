@@ -1,3 +1,4 @@
+
 from app.services.embedding_service import generate_single_embedding
 from app.services.vector_service import search_chunks
 from app.services.gemini_service import generate_response
@@ -38,23 +39,21 @@ def answer_question(
     citations = []
 
     for content, metadata in zip(documents, metadatas):
-
         evidence.append(
             f"""
-            Document: {metadata.get('document_name', 'Unknown')}
-            Document ID: {metadata['document_id']}
-            Page: {metadata['page_number']}
-            Evidence: {content}
-            """
+Document: {metadata.get('document_name', 'Unknown')}
+Document ID: {metadata['document_id']}
+Page: {metadata['page_number']}
+Evidence: {content}
+"""
         )
 
         citations.append({
             "document_id": metadata["document_id"],
-            "document_name": metadata.get(
-                "document_name", "Unknown"
-            ),
+            "document_name": metadata.get("document_name", "Unknown"),
             "page_number": metadata["page_number"],
             "chunk_id": metadata.get("chunk_id", ""),
+            "text": content,
             "excerpt": content
         })
 
@@ -88,16 +87,17 @@ ANSWER:
     answer = generate_response(prompt)
 
     insufficient = any(
-    phrase in answer.lower()
-    for phrase in [
-        "insufficient evidence",
-        "insufficient information",
-        "not enough evidence",
-        "not provided in the documents",
-        "cannot determine from the provided evidence",
-        "does not contain enough information"
-    ]
-)
+        phrase in answer.lower()
+        for phrase in [
+            "insufficient evidence",
+            "insufficient information",
+            "not enough evidence",
+            "not provided in the documents",
+            "cannot determine from the provided evidence",
+            "does not contain enough information"
+        ]
+    )
+
     return {
         "answer": answer,
         "insufficient_evidence": insufficient,
