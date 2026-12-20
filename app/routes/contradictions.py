@@ -47,7 +47,11 @@ def analyze_contradictions(
     try:
         chunks = get_case_chunks(request.case_id)
 
+        print(f"[DEBUG] Case: {request.case_id}, Retrieved chunks: {len(chunks)}")
+
         results = detect_contradictions(chunks)
+
+        print(f"[DEBUG] Detected contradictions: {len(results)}")
 
         saved_contradictions = []
 
