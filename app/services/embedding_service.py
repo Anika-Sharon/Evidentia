@@ -1,44 +1,53 @@
-from sentence_transformers import SentenceTransformer
 
-MODEL_NAME = "all-MiniLM-L6-v2"
+from app.services.gemini_service import get_gemini_client
 
-_model = None
-
-
-def get_embedding_model():
-    global _model
-
-    if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
-
-    return _model
+MODEL_NAME = "gemini-embedding-001"
+OUTPUT_DIMENSION = 768
 
 
 def generate_embeddings(texts: list[str]):
     """
-    Convert text chunks into numerical embeddings.
+    Generate document embeddings using Gemini.
     """
 
     if not texts:
         return []
 
-    model = get_embedding_model()
+    client = get_gemini_client()
 
-    embeddings = model.encode(
-        texts,
-        convert_to_numpy=True,
-        normalize_embeddings=True
+    response = client.models.embed_content(
+        model=MODEL_NAME,
+        contents=texts,
+        config={
+            "task_type": "RETRIEVAL_DOCUMENT",
+            "output_dimensionality": OUTPUT_DIMENSION
+        }
     )
 
-    return embeddings.tolist()
+    return [
+        embedding.values
+        for embedding in response.embeddings
+    ]
 
 
 def generate_single_embedding(text: str):
     """
-    Generate embedding for a single query.
+    Generate query embedding using Gemini.
     """
 
     if not text or not text.strip():
         raise ValueError("Text cannot be empty")
 
-    return generate_embeddings([text])[0]
+    client = get_gemini_client()
+
+    response = client.models.embed_content(
+        model=MODEL_NAME,
+        contents=text,
+        config={
+            "task_type": "RETRIEVAL_QUERY",
+            "output_dimensionality": OUTPUT_DIMENSION
+        }
+    )
+
+    return response.embeddings[0].values
+

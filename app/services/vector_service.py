@@ -6,7 +6,7 @@ DB_PATH = Path("chroma_db")
 client = chromadb.PersistentClient(path=str(DB_PATH))
 
 collection = client.get_or_create_collection(
-    name="evidentia_documents",
+    name="evidentia_documents_gemini_768",
     metadata={"hnsw:space": "cosine"}
 )
 
